@@ -91,13 +91,14 @@ class HerdrStatusBar(StatusBarApp):
             rows.append(section_header(f"{status.title()}  ·  {len(group)}"))
             for pane in group:
                 item = truncate_with_tooltip(
-                    pane.label, 55, callback=partial(self._focus, pane.address)
+                    pane.label, 72, callback=partial(self._focus, pane.address)
                 )
                 set_menu_symbol(item, SYMBOLS[status], attention=status == "blocked")
                 rows.append(item)
         self._session_items = rows
-        for item in rows:
-            self.menu.add(item)
+        # Multiple panes can now share both the project and the model.
+        for index, item in enumerate(rows):
+            self.menu[f"herdr-row-{index}"] = item
         self.menu.add(None)
         self.menu.add(self._refresh_item)
         if self._path:

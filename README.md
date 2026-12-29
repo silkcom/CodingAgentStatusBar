@@ -10,8 +10,27 @@ See which agents need you and click a project to jump to its terminal pane.
 
 The menu bar shows counts such as **1 blocked · 2 working**. A yellow icon means
 at least one agent needs attention. Click the count to see panes grouped by **Blocked**,
-**Working**, **Done**, and **Idle**. Each row shows the space, agent, and terminal ID.
-Click a row to focus that pane in Herdr.
+**Working**, **Done**, and **Idle**. Click a row to focus its pane in Herdr. Terminal IDs
+stay hidden, even when two panes have the same label.
+
+### Show the Codex model and reasoning effort
+
+Local Codex rows display the model and effort from each pane’s status line.
+For example, two projects might show up like this.
+
+```text
+api     · codex · GPT-6.3-Astra medium
+website · codex · GPT-6.1-Sol low
+```
+
+For model detection, check that `~/.local/bin/hc` is available. In Codex’s status
+line settings, include **model with reasoning** and either **context used** or
+**weekly limit**. Keep these fields on the same line. The menu updates on the
+next poll after the new model appears.
+
+If the footer is hidden, truncated, or unrecognized, the row still shows the
+space and agent. Remote panes and other agents also use this shorter label.
+See [Privacy](#privacy) for how the app reads the visible screen.
 
 ### Install for Herdr
 
@@ -123,7 +142,11 @@ For a folder anywhere else, run it again with `uninstall` at the end to remove t
 
 Everything stays on your Mac. The app, the hooks and the plugin make no network requests.
 
-Herdr mode keeps pane metadata in memory and logs status counts. It never reads terminal output.
+Herdr mode logs agent counts when status changes. For each local Codex pane,
+the app requests the **entire visible screen** with `hc read --lines 0` and looks
+for a model in the last three lines after trimming trailing whitespace.
+The screen can contain sensitive text. It is processed locally and discarded.
+No scrollback is requested and no screen text is logged or written to disk.
 
 **What standard mode keeps**, in files that only your user account can read: for each session an ID, the project
 folder, a process ID, whether it's working, done or waiting for you, and when that changed. For OpenCode also the
