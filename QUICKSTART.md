@@ -1,5 +1,8 @@
 # Quick Start
 
+For **Herdr**, follow the [Herdr installation instructions](README.md#install-for-herdr).
+The steps below install standard agent mode.
+
 You need a Mac with the Xcode Command Line Tools (`xcode-select --install`) and
 [uv](https://docs.astral.sh/uv/) (`brew install uv`).
 

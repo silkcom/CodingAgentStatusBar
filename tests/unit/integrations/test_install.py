@@ -514,3 +514,19 @@ def test_swap_without_rename_swap_never_loses_the_previous_copy(tmp_path, monkey
                (("data", old), ("new", new), ("aside", aside)) if path.exists()}
     state = {name: "new" if "new" in names else "old" for name, names in folders.items()}
     assert put_back(tmp_path / "check", state, {}, had_app=False)[0] == {"old"}
+
+
+def test_herdr_install_skips_hooks_and_plugins(home):
+    import plistlib
+
+    def hooks():
+        return {path: path.read_bytes() for path in home.hooks_files.values() if path.exists()}
+
+    before = hooks()
+    home.install("--herdr-only", "--no-launch")
+    assert hooks() == before
+    assert not (home.path / PLUGIN).exists()
+    assert not home.opened.exists()
+    plist = home.path / APP / "Contents/Info.plist"
+    assert plistlib.loads(plist.read_bytes())["HerdrOnly"] is True
+    assert "Python imports: OK" in home.run(home.path / EXECUTABLE, "--check").stdout

@@ -293,6 +293,9 @@ class StatusBarApp(HandlersMixin, MenuMixin, rumps.App):
 
         title, symbol, attention = status_for(state, codex, claude, cursor, antigravity)
 
+        self._set_title(title, symbol, attention)
+
+    def _set_title(self, title: str, symbol: str, attention: bool):
         # Keep rumps' plain title in sync before styling its native button.
         self.title = title
         nsapp = getattr(self, "_nsapp", None)
@@ -402,7 +405,14 @@ class StatusBarApp(HandlersMixin, MenuMixin, rumps.App):
 def main():
     """Main entry point."""
     setup_logging()
-    app = StatusBarApp()
+    import Foundation
+
+    if Foundation.NSBundle.mainBundle().objectForInfoDictionaryKey_("HerdrOnly"):
+        from .herdr import HerdrStatusBar
+
+        app = HerdrStatusBar()
+    else:
+        app = StatusBarApp()
     app.run()
 
 

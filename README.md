@@ -2,8 +2,42 @@
 
 # Coding Agent Status Bar
 
-See in the macOS menu bar whether **Claude Code**, **Codex** and **Antigravity** are working, done, or
-waiting for you, while you do something else. **Cursor** and **OpenCode** work too, if you use them.
+Track coding agents from the macOS menu bar. This fork adds [**Herdr desktop mode**](#herdr-desktop-mode)
+to [terracoo’s Coding Agent Status Bar](https://github.com/terracoo/CodingAgentStatusBar).
+See which agents need you and click a project to jump to its terminal pane.
+
+## Herdr desktop mode
+
+The menu bar shows counts such as **1 blocked · 2 working**. A yellow icon means
+at least one agent needs attention. Click the count to see panes grouped by **Blocked**,
+**Working**, **Done**, and **Idle**. Each row shows the space, agent, and terminal ID.
+Click a row to focus that pane in Herdr.
+
+### Install for Herdr
+
+You need macOS 12 or later, Xcode Command Line Tools (`xcode-select --install`),
+[uv](https://docs.astral.sh/uv/) (`brew install uv`), and Herdr desktop.
+Open Herdr and check that `~/.local/bin/herdr-app ls` lists your spaces.
+
+```sh
+git clone https://github.com/silkcom/CodingAgentStatusBar.git
+cd CodingAgentStatusBar
+./install.sh --herdr-only
+```
+
+This installs and opens `~/Applications/Coding Agent Status Bar.app`. It replaces
+any previous installation of the menu bar app and leaves agent hooks and plugins
+unchanged. The Herdr menu includes **Show Herdr**, **Refresh**, and **Open at Login**.
+
+The app checks `herdr-app ls` every two seconds. It skips ordinary shells and follows
+the desktop’s status changes. **Herdr offline** means the desktop inventory is
+unavailable. Terminals can still be running in Herdr Core. Reopen Herdr and choose
+**Refresh** to check again.
+
+## Standard agent mode
+
+The standard mode uses hooks and a plugin for **Claude Code**, **Codex**,
+**Antigravity**, **Cursor**, and **OpenCode**. The screenshots below show this mode.
 
 <p>
   <img src="docs/images/menu-light.png" width="300" alt="Light mode: the menu bar says “Claude: approval”. The dropdown lists the sessions weather-app, which needs approval, recipe-blog, budget-tracker and trail-maps under Claude Code, Codex and Antigravity.">
@@ -24,7 +58,7 @@ waiting for you, while you do something else. **Cursor** and **OpenCode** work t
 | `Done` | A session finished within the last minute, and nothing is working |
 | `Agents idle`, `Agents offline` | Nothing happened recently, or no agent is running |
 
-## Install
+## Install standard agent mode
 
 You need macOS 12 or later (tested on macOS 26 and 27 with Apple silicon) and the Xcode Command Line
 Tools (`xcode-select --install`).
@@ -89,7 +123,9 @@ For a folder anywhere else, run it again with `uninstall` at the end to remove t
 
 Everything stays on your Mac. The app, the hooks and the plugin make no network requests.
 
-**What it keeps**, in files that only your user account can read: for each session an ID, the project
+Herdr mode keeps pane metadata in memory and logs status counts. It never reads terminal output.
+
+**What standard mode keeps**, in files that only your user account can read: for each session an ID, the project
 folder, a process ID, whether it's working, done or waiting for you, and when that changed. For OpenCode also the
 session's title.
 
@@ -102,7 +138,7 @@ records status changes as counts, without titles or folders.
 
 ## Settings
 
-Click the menu bar item, then **Settings…**:
+In standard mode, click the menu bar item, then **Settings…**.
 
 - **Launch at login**
 - **Open when an agent starts**, on by default
@@ -119,6 +155,18 @@ you turn a switch on; if you say no, Settings tells you where to change that. Cu
 report every wait (see [Troubleshooting](#troubleshooting)), so they can't notify about those either.
 
 ## Update
+
+### Herdr desktop mode
+
+Run these commands in your checkout of the fork. Keep the flag on every update
+or reinstall. Omitting it switches the app to standard mode and installs agent hooks.
+
+```sh
+git pull --ff-only
+./install.sh --herdr-only
+```
+
+### Standard agent mode
 
 With Homebrew:
 

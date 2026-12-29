@@ -32,10 +32,11 @@ esac
 DATA_DIR="$DATA_HOME/coding-agent-status-bar"
 PYTHON_VERSION="${CASB_PYTHON:-3.12}"
 LAUNCH=1
+HERDR_ONLY=0
 
 usage() {
     cat <<EOF
-Usage: install.sh [--no-launch]
+Usage: install.sh [--no-launch] [--herdr-only]
 
 Installs or updates "$APP_NAME":
   - copies what it needs to ~/.local/share/coding-agent-status-bar
@@ -49,12 +50,14 @@ Uses XDG_DATA_HOME, XDG_CONFIG_HOME, CLAUDE_CONFIG_DIR and CODEX_HOME instead of
 ~/.local/share, ~/.config, ~/.claude and ~/.codex if you set them.
 Requires macOS, uv, and Xcode Command Line Tools.
 
+  --herdr-only  Use Herdr desktop instead of installing hooks and plugins.
   --no-launch   Install without starting the app afterwards.
 EOF
 }
 
 for arg in "$@"; do
     case "$arg" in
+        --herdr-only) HERDR_ONLY=1 ;;
         --no-launch) LAUNCH=0 ;;
         -h|--help) usage; exit 0 ;;
         *) usage >&2; exit 2 ;;
@@ -269,6 +272,9 @@ cat >"$STAGE/Contents/Info.plist" <<EOF
 </dict>
 </plist>
 EOF
+if [ "$HERDR_ONLY" = 1 ]; then
+    plutil -insert HerdrOnly -bool true "$STAGE/Contents/Info.plist"
+fi
 plutil -lint -s "$STAGE/Contents/Info.plist" || fail "Generated Info.plist is invalid."
 # Usage: build_launcher <python to run the app with>
 build_launcher() {
@@ -304,6 +310,12 @@ rm -rf "$OLD_APP"
 # An agent that started meanwhile may have opened the old version again.
 stop_installed_app "$APP" "$EXEC_NAME"
 echo "Installed $APP"
+
+if [ "$HERDR_ONLY" = 1 ]; then
+    echo "Herdr mode installed. Agent hooks and plugins were left unchanged."
+    if [ "$LAUNCH" = 1 ]; then open "$APP"; fi
+    exit 0
+fi
 
 # This app was called OpenCode Status Bar before. Remove that install; the hook scripts
 # replace its Codex and Claude Code hooks below.
